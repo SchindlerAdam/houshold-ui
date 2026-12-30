@@ -11,6 +11,9 @@ import {
 } from '@mui/material'
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
 import AddCircleOutlineRoundedIcon from '@mui/icons-material/AddCircleOutlineRounded'
+import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded'
+import { useAuth } from '../auth/AuthContext'
+import { ACCENT_GRADIENT, gradientText } from '../theme'
 
 const MODULES = [
   {
@@ -22,23 +25,28 @@ const MODULES = [
 ]
 
 export default function HomePage() {
+  const { claims } = useAuth()
+  const firstName = claims?.first_name
+
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 4, sm: 6 } }}>
-      <Box
-        sx={{
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          mb: 5,
-        }}
-      >
-        <Typography variant="h4" fontWeight={700} align="center">
+    <Container maxWidth="md" sx={{ py: { xs: 4, sm: 7 } }}>
+      <Box sx={{ mb: { xs: 4, sm: 6 } }}>
+        <Typography variant="body2" sx={{ color: 'secondary.main', fontWeight: 600, mb: 1, letterSpacing: '0.04em' }}>
+          {firstName ? `Szia, ${firstName}!` : 'Üdv újra!'}
+        </Typography>
+        <Typography
+          variant="h4"
+          component="h1"
+          sx={{ fontSize: { xs: '2rem', sm: '2.75rem' }, lineHeight: 1.1, overflowWrap: 'anywhere', ...gradientText }}
+        >
           Szolgáltatások
+        </Typography>
+        <Typography color="text.secondary" sx={{ mt: 1.5, maxWidth: 520 }}>
+          Válaszd ki, melyik háztartási szolgáltatást szeretnéd kezelni.
         </Typography>
       </Box>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 2, sm: 3 }}>
         {MODULES.map((mod) => {
           const Icon = mod.icon
           return (
@@ -46,63 +54,64 @@ export default function HomePage() {
               <Card
                 sx={{
                   height: '100%',
-                  minHeight: 210,
-                  borderRadius: 4,
+                  minHeight: 220,
+                  borderRadius: 5,
                   transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s',
                   '&:hover': {
-                    borderColor: 'secondary.main',
-                    transform: 'translateY(-2px)',
-                    boxShadow: '0 18px 40px rgba(5, 9, 24, 0.48)',
+                    borderColor: 'rgba(99, 102, 241, 0.35)',
+                    transform: 'translateY(-3px)',
+                    boxShadow: '0 28px 50px -22px rgba(99, 102, 241, 0.5)',
                   },
+                  '&:hover .go-icon': { opacity: 1, transform: 'translate(2px, -2px)' },
                 }}
               >
-                <CardActionArea
-                  component={RouterLink}
-                  to={mod.to}
-                  sx={{
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    textAlign: 'center',
-                  }}
-                >
+                <CardActionArea component={RouterLink} to={mod.to} sx={{ height: '100%', display: 'flex', alignItems: 'stretch' }}>
                   <CardContent
                     sx={{
                       width: '100%',
-                      py: 4,
-                      px: 3,
+                      p: { xs: 3, sm: 3.5 },
                       display: 'flex',
                       flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 1.75,
+                      gap: 2,
+                      position: 'relative',
                     }}
                   >
+                    <ArrowOutwardRoundedIcon
+                      className="go-icon"
+                      fontSize="small"
+                      sx={{
+                        position: 'absolute',
+                        top: 20,
+                        right: 20,
+                        color: 'text.secondary',
+                        opacity: 0.6,
+                        transition: 'opacity 0.2s, transform 0.2s',
+                      }}
+                    />
                     <Box
                       sx={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: 3.5,
-                        background:
-                          'linear-gradient(135deg, rgba(129,140,248,0.22), rgba(45,212,191,0.18))',
-                        border: '1px solid rgba(129, 140, 248, 0.28)',
-                        color: '#a5b4fc',
+                        width: 52,
+                        height: 52,
+                        borderRadius: 3,
+                        background: ACCENT_GRADIENT,
+                        color: '#fff',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        boxShadow: '0 10px 24px -8px rgba(99, 102, 241, 0.6)',
                       }}
                     >
-                      <Icon fontSize="medium" />
+                      <Icon />
                     </Box>
 
-                    <Typography variant="h6" fontWeight={700}>
-                      {mod.title}
-                    </Typography>
-
-                    <Typography variant="body2" color="text.secondary" maxWidth={300}>
-                      {mod.desc}
-                    </Typography>
+                    <Box sx={{ mt: 'auto' }}>
+                      <Typography variant="h6" sx={{ mb: 0.75 }}>
+                        {mod.title}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                        {mod.desc}
+                      </Typography>
+                    </Box>
                   </CardContent>
                 </CardActionArea>
               </Card>
@@ -114,17 +123,19 @@ export default function HomePage() {
           <Card
             sx={{
               height: '100%',
-              minHeight: 210,
-              borderRadius: 4,
+              minHeight: { xs: 140, sm: 220 },
+              borderRadius: 5,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               borderStyle: 'dashed',
+              borderColor: 'rgba(99, 102, 241, 0.3)',
               backgroundImage: 'none',
-              bgcolor: 'rgba(11, 16, 36, 0.35)',
+              bgcolor: 'rgba(255, 255, 255, 0.45)',
+              boxShadow: 'none',
             }}
           >
-            <Stack alignItems="center" spacing={1.25} color="text.secondary" p={3} textAlign="center">
+            <Stack spacing={1.25} sx={{ alignItems: 'center', color: 'text.secondary', p: 3, textAlign: 'center' }}>
               <AddCircleOutlineRoundedIcon />
               <Typography variant="body2">További modulok hamarosan</Typography>
             </Stack>

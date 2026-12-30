@@ -13,7 +13,7 @@ import {
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded'
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+import { api } from '../api/client'
 
 export default function VerifyPage() {
   const [params] = useSearchParams()
@@ -31,43 +31,21 @@ export default function VerifyPage() {
     if (startedTokenRef.current === token) return
     startedTokenRef.current = token
 
-    const storageKey = `verify_inflight_${token}`
-    if (sessionStorage.getItem(storageKey) === '1') return
-    sessionStorage.setItem(storageKey, '1')
-
-    fetch(`${API_BASE}/users/verify?token=${encodeURIComponent(token)}`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    })
-      .then(async (res) => {
-        const rawText = await res.text()
-        let data = {}
-        try {
-          data = rawText ? JSON.parse(rawText) : {}
-        } catch {
-          data = {}
-        }
-
-        if (res.ok) {
-          setState('success')
-          setMessage(data.message || 'A fiókod sikeresen megerősítve.')
-        } else {
-          setState('error')
-          setMessage(
-            data.error ||
-              data.message ||
-              (res.status === 404
-                ? 'A megerősítő végpont nem található (404).'
-                : 'A megerősítő link érvénytelen vagy lejárt.'),
-          )
-        }
+    api
+      .verifyEmail(token)
+      .then((data) => {
+        setState('success')
+        setMessage(data?.message || 'A fiókod sikeresen megerősítve.')
       })
-      .catch(() => {
+      .catch((err) => {
         setState('error')
-        setMessage('Nem sikerült elérni a szervert.')
-      })
-      .finally(() => {
-        sessionStorage.removeItem(storageKey)
+        if (err.status === 404) {
+          setMessage('A megerősítő végpont nem található (404).')
+        } else if (err.status) {
+          setMessage(err.message || 'A megerősítő link érvénytelen vagy lejárt.')
+        } else {
+          setMessage('Nem sikerült elérni a szervert.')
+        }
       })
   }, [token])
 
@@ -77,10 +55,7 @@ export default function VerifyPage() {
         <CardContent sx={{ p: { xs: 3.5, sm: 5 } }}>
           <Stack
             direction="column"
-            alignItems="center"
-            justifyContent="center"
-            spacing={2.5}
-            sx={{ width: '100%' }}
+            spacing={2.5} sx={{ alignItems: 'center', justifyContent: 'center', width: '100%' }}
           >
             {state === 'loading' ? (
               <CircularProgress color="secondary" />
@@ -97,9 +72,9 @@ export default function VerifyPage() {
                   justifyContent: 'center',
                   bgcolor:
                     state === 'success'
-                      ? 'rgba(45, 212, 191, 0.16)'
-                      : 'rgba(248, 113, 113, 0.16)',
-                  color: state === 'success' ? 'secondary.main' : '#f87171',
+                      ? 'rgba(13, 148, 136, 0.12)'
+                      : 'rgba(225, 29, 72, 0.1)',
+                  color: state === 'success' ? 'secondary.main' : '#e11d48',
                 }}
               >
                 {state === 'success' ? (
@@ -110,7 +85,7 @@ export default function VerifyPage() {
               </Box>
             )}
 
-            <Typography variant="h5" fontWeight={700} textAlign="center">
+            <Typography variant="h5" sx={{ fontWeight: 700, textAlign: 'center' }}>
               {state === 'loading'
                 ? 'Fiók megerősítése...'
                 : state === 'success'
@@ -121,10 +96,7 @@ export default function VerifyPage() {
             {message && (
               <Typography
                 variant="body2"
-                color="text.secondary"
-                maxWidth={380}
-                textAlign="center"
-                sx={{ mx: 'auto' }}
+                color="text.secondary" sx={{ maxWidth: 380, textAlign: 'center', mx: 'auto' }}
               >
                 {message}
               </Typography>
@@ -137,7 +109,7 @@ export default function VerifyPage() {
                 variant="contained"
                 color="primary"
                 size="large"
-                sx={{ mt: 1, minWidth: 220, mx: 'auto' }}
+                sx={{ mt: 1, width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 220 }, mx: 'auto' }}
               >
                 Tovább a bejelentkezéshez
               </Button>

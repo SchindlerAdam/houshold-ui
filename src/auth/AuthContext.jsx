@@ -7,8 +7,9 @@ function parseJwtPayload(token) {
   try {
     const part = token.split('.')[1]
     if (!part) return null
-    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'))
-    return JSON.parse(json)
+    const binary = atob(part.replace(/-/g, '+').replace(/_/g, '/'))
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+    return JSON.parse(new TextDecoder().decode(bytes))
   } catch {
     return null
   }

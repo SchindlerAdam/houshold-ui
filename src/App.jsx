@@ -34,7 +34,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+        <Box sx={{ minHeight: '100dvh' }}>
           <Navbar />
           <main>
             <Routes>

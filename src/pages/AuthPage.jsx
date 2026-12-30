@@ -18,6 +18,7 @@ import {
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import { api } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { ACCENT_GRADIENT } from '../theme'
 
 function FormField({ label, helperText, ...inputProps }) {
   return (
@@ -96,7 +97,7 @@ export default function AuthPage({ notify }) {
 
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 4, sm: 7 } }}>
-      <Card sx={{ borderRadius: 5 }}>
+      <Card sx={{ borderRadius: 6 }}>
         <CardContent sx={{ p: { xs: 3, sm: 5 } }}>
           <Tabs
             value={mode}
@@ -109,8 +110,8 @@ export default function AuthPage({ notify }) {
               mb: 4,
               p: 0.6,
               borderRadius: 3.5,
-              bgcolor: 'rgba(11, 16, 32, 0.7)',
-              border: '1px solid rgba(148, 163, 184, 0.14)',
+              bgcolor: 'rgba(99, 102, 241, 0.06)',
+              border: '1px solid rgba(31, 35, 64, 0.08)',
               minHeight: 46,
               '& .MuiTabs-indicator': { display: 'none' },
               '& .MuiTab-root': {
@@ -119,8 +120,9 @@ export default function AuthPage({ notify }) {
                 color: 'text.secondary',
                 fontWeight: 600,
                 '&.Mui-selected': {
-                  background: 'linear-gradient(135deg, rgba(129,140,248,0.28), rgba(45,212,191,0.18))',
+                  background: ACCENT_GRADIENT,
                   color: '#ffffff',
+                  boxShadow: '0 6px 18px -6px rgba(99, 102, 241, 0.6)',
                 },
               },
             }}
@@ -130,7 +132,7 @@ export default function AuthPage({ notify }) {
           </Tabs>
 
           {registeredEmail && mode === 'register' && (
-            <Alert severity="success" sx={{ mb: 3.5, borderRadius: 3 }}>
+            <Alert severity="success" sx={{ mb: 3.5, borderRadius: 3, overflowWrap: 'anywhere' }}>
               A(z) <strong>{registeredEmail}</strong> címre küldtünk egy aktiváló linket (24 óráig érvényes).{' '}
               <Link component={RouterLink} to="/verify" color="inherit" underline="always">
                 Token megadása
@@ -141,10 +143,10 @@ export default function AuthPage({ notify }) {
           {mode === 'login' ? (
             <Box component="form" onSubmit={handleLogin}>
               <Box sx={{ mb: 4 }}>
-                <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
+                <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
                   Bejelentkezés
                 </Typography>
-                <Typography variant="body2" color="text.secondary" lineHeight={1.6}>
+                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
                   Lépj be a háztartási fiókodba a modulok eléréséhez.
                 </Typography>
               </Box>
@@ -154,6 +156,7 @@ export default function AuthPage({ notify }) {
                   label="Email cím"
                   type="email"
                   required
+                  autoComplete="email"
                   placeholder="te@pelda.hu"
                   value={loginForm.email}
                   onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
@@ -163,6 +166,7 @@ export default function AuthPage({ notify }) {
                   label="Jelszó"
                   type="password"
                   required
+                  autoComplete="current-password"
                   placeholder="••••••••"
                   value={loginForm.password}
                   onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
@@ -184,10 +188,10 @@ export default function AuthPage({ notify }) {
           ) : (
             <Box component="form" onSubmit={handleRegister}>
               <Box sx={{ mb: 4 }}>
-                <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>
+                <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
                   Fiók létrehozása
                 </Typography>
-                <Typography variant="body2" color="text.secondary" lineHeight={1.6}>
+                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
                   Regisztráció után az emailben kapott linkkel aktiválhatod a fiókodat.
                 </Typography>
               </Box>
@@ -226,6 +230,7 @@ export default function AuthPage({ notify }) {
                   label="Email cím"
                   type="email"
                   required
+                  autoComplete="email"
                   placeholder="anna@pelda.hu"
                   value={regForm.email}
                   onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
@@ -235,6 +240,7 @@ export default function AuthPage({ notify }) {
                   label="Jelszó"
                   type="password"
                   required
+                  autoComplete="new-password"
                   helperText="Legalább 8 karakter"
                   placeholder="••••••••"
                   value={regForm.password}
